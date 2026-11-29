@@ -1,5 +1,21 @@
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
-import { faBagShopping, faBoxOpen, faCalendarCheck, faHouse, faImages, faPaintBrush, faPercent, faStar, faTags } from "@fortawesome/free-solid-svg-icons"
+import {
+  faBox,
+  faCalendarCheck,
+  faCircleQuestion,
+  faFlag,
+  faGauge,
+  faGear,
+  faImages,
+  faPalette,
+  faPhotoFilm,
+  faPuzzlePiece,
+  faStore,
+  faTags,
+  faTicket,
+  faUser,
+  faUsers,
+} from "@fortawesome/free-solid-svg-icons"
 import { abs, AvisoOscuro, BotonTienda, Pegatina, raiz, Toque, u } from "./utiles"
 
 // Escena "Tus turnos": el calendario de turnos del panel (atrás) y la reserva del cliente en la tienda (adelante), sobre fondo lila.
@@ -30,9 +46,28 @@ const TURNOS = [
   [0, 3, "Tomás", true],
   [4, 4, "Mica"],
 ]
-// Menú del panel colapsado: solo íconos (Font Awesome), el de Turnos activo.
-const MENU = [faHouse, faBoxOpen, faTags, faBagShopping, faCalendarCheck, faPercent, faStar, faPaintBrush, faImages]
-const ACTIVO = 4
+// Menú del panel colapsado, el real del panel de Lemora: solo íconos (Font Awesome) en cuatro grupos, con el de Turnos activo.
+// Cada ítem lleva su altura en el lienzo; entre grupos hay un hueco. El panel lo corta el borde de abajo.
+const GRUPOS = [
+  [faGauge, faBox, faTags, faCalendarCheck, faUsers, faTicket],
+  [faImages, faFlag, faPuzzlePiece, faPhotoFilm],
+  [faStore, faPalette, faGear],
+  [faCircleQuestion, faUser],
+]
+const PASO = 25
+const HUECO = 5
+const MENU = GRUPOS.reduce(
+  (acc, grupo, g) => {
+    grupo.forEach((icono) => {
+      acc.items.push({ icono, y: acc.y })
+      acc.y += PASO
+    })
+    acc.y += HUECO
+    return acc
+  },
+  { items: [], y: 384 },
+).items
+const ACTIVO = faCalendarCheck
 
 const caja = { boxSizing: "border-box", border: `${u(1.2)} solid #E4DFF3`, background: "#fff" }
 const centro = { display: "flex", alignItems: "center", justifyContent: "center" }
@@ -40,6 +75,7 @@ const centro = { display: "flex", alignItems: "center", justifyContent: "center"
 export default function EscenaTurnosPanel({ activa = false }) {
   return (
     <div aria-hidden="true" className={`absolute inset-0 overflow-hidden ${activa ? "tp-activa" : ""}`} style={raiz}>
+      <div className="absolute inset-0" style={{ transform: `translateY(${u(-18)})` }}>
       {/* Trazos decorativos de fondo */}
       <svg viewBox="0 0 768 768" className="absolute inset-0 h-full w-full" fill="none">
         <path d="M-20 300C40 220 110 230 130 300" stroke="#CBC0F2" strokeWidth="26" strokeLinecap="round" opacity="0.7" />
@@ -47,15 +83,15 @@ export default function EscenaTurnosPanel({ activa = false }) {
       </svg>
 
       {/* Panel de administración (cortado por el borde de abajo) */}
-      <div style={{ ...abs(61, 328, { width: u(581), height: u(460) }), background: "#fff", borderTopLeftRadius: u(14), borderTopRightRadius: u(14), boxShadow: `0 ${u(14)} ${u(36)} rgba(94,70,190,0.2)` }} />
-      <div style={{ ...abs(61, 328, { width: u(58), height: u(460) }), borderRight: `${u(1)} solid #EEEBF5`, borderTopLeftRadius: u(14), boxSizing: "border-box" }} />
-      <span style={{ ...abs(75, 339, { width: u(30), height: u(30) }), background: "#6C4FD4", borderRadius: u(8), ...centro, color: "#fff", fontSize: u(18), fontWeight: 800 }}>L</span>
+      <div style={{ ...abs(61, 328, { width: u(581), height: u(500) }), background: "#fff", borderTopLeftRadius: u(14), borderTopRightRadius: u(14), boxShadow: `0 ${u(14)} ${u(36)} rgba(94,70,190,0.2)` }} />
+      <div style={{ ...abs(61, 328, { width: u(58), height: u(500) }), borderRight: `${u(1)} solid #EEEBF5`, borderTopLeftRadius: u(14), boxSizing: "border-box" }} />
+      <img src="/favicon.svg" alt="" style={{ ...abs(75, 339, { width: u(30), height: u(30) }) }} />
       <div style={{ ...abs(61, 378, { width: u(58), height: u(1) }), background: "#EEEBF5" }} />
-      {MENU.map((icono, i) => (
-        <span key={i}>
-          {i === ACTIVO && <span style={{ ...abs(71, 400 + i * 42 - 4, { width: u(38), height: u(38) }), background: "#E2D9FF", borderRadius: u(10) }} />}
-          <span style={{ ...abs(71, 400 + i * 42 - 4, { width: u(38), height: u(38) }), ...centro, color: i === ACTIVO ? "#6C4FD4" : "#6B6679" }}>
-            <FontAwesomeIcon icon={icono} style={{ width: u(17), height: u(17) }} aria-hidden="true" />
+      {MENU.map(({ icono, y }) => (
+        <span key={icono.iconName}>
+          {icono === ACTIVO && <span style={{ ...abs(76, y, { width: u(28), height: u(28) }), background: "#E2D9FF", borderRadius: u(8) }} />}
+          <span style={{ ...abs(76, y, { width: u(28), height: u(28) }), ...centro, color: icono === ACTIVO ? "#6C4FD4" : "#64748B" }}>
+            <FontAwesomeIcon icon={icono} style={{ width: u(14), height: u(14) }} aria-hidden="true" />
           </span>
         </span>
       ))}
@@ -65,7 +101,7 @@ export default function EscenaTurnosPanel({ activa = false }) {
       <span style={{ ...abs(140, 340), fontSize: u(15), fontWeight: 700, color: "#17122F", lineHeight: 1.2 }}>Turnos</span>
       <span style={{ ...abs(140, 387, { width: u(59), height: u(24) }), background: "#6C4FD4", borderRadius: u(12), ...centro, color: "#fff", fontSize: u(11), fontWeight: 600 }}>Semana</span>
       <span style={{ ...abs(205, 387, { width: u(41), height: u(24) }), ...caja, borderRadius: u(12), ...centro, color: "#17122F", fontSize: u(11), fontWeight: 600 }}>Mes</span>
-      <div style={{ ...abs(140, 424, { width: u(486), height: u(360) }), border: `${u(1)} solid #EEEBF5`, borderRadius: u(10), boxSizing: "border-box" }} />
+      <div style={{ ...abs(140, 424, { width: u(486), height: u(420) }), border: `${u(1)} solid #EEEBF5`, borderRadius: u(10), boxSizing: "border-box" }} />
       {DIAS_CAL.map((d, i) => (
         <span key={d} style={{ ...abs(COLS[i] - 30, 438, { width: u(60) }), textAlign: "center", fontSize: u(11), fontWeight: 600, color: "#6B6679", lineHeight: 1.2 }}>{d}</span>
       ))}
@@ -129,6 +165,7 @@ export default function EscenaTurnosPanel({ activa = false }) {
       <Toque clase="tp-ta" x={530} y={232} ini={1.58} dur={12} />
       <Toque clase="tp-tb" x={643} y={284} ini={3.26} dur={12} />
       <Toque clase="tp-tc" x={531} y={373} ini={5.3} dur={12} />
+      </div>
     </div>
   )
 }
